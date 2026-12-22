@@ -1,0 +1,66 @@
+:root {
+  color-scheme: light;
+  font-family: system-ui, sans-serif;
+  color: #18263d;
+  background: #f2f5fb;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: linear-gradient(145deg, #dcecf8, #faf7ff 55%, #f9e9e2);
+}
+
+main {
+  max-width: 580px;
+  margin: auto;
+  padding: 36px 20px;
+}
+
+h1 { margin: 0 0 20px; font-size: clamp(26px, 6vw, 36px); }
+h2 { margin: 20px 0 12px; font-size: 21px; }
+nav, .actions, .periods, .totals { display: flex; flex-wrap: wrap; gap: 8px; }
+.actions > button, .totals > span { flex: 1; }
+
+button, input {
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid #aab8cc;
+  border-radius: 14px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+}
+
+button { cursor: pointer; font-weight: 600; }
+.primary, [aria-current="page"], [aria-pressed="true"] {
+  background: #234c83;
+  color: white;
+  border-color: #234c83;
+}
+
+:focus-visible { outline: 3px solid #215eb4; outline-offset: 3px; }
+
+form, aside, details, .totals > span, li {
+  border: 1px solid #d5deea;
+  border-radius: 16px;
+  background: #ffffffed;
+  padding: 14px;
+}
+
+form, aside { margin: 12px 0; }
+form label { display: block; }
+input { display: block; width: 100%; margin: 8px 0 12px; }
+aside p { margin-top: 0; }
+ul { list-style: none; padding: 0; }
+li { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+details { margin-bottom: 8px; }
+summary { cursor: pointer; font-weight: 600; }
+.totals { font-weight: 700; }
+#notice:empty { display: none; }
+dialog { max-width: calc(100% - 36px); border: 1px solid #aab8cc; border-radius: 16px; color: inherit; }
+dialog h2 { margin-top: 0; }
+dialog::backdrop { background: #18263d80; }

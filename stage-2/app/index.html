@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Смесь и подгузники</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <main>
+    <h1>Смесь и подгузники</h1>
+    <nav aria-label="Разделы">
+      <button type="button" data-page="home" aria-current="page">Запись</button>
+      <button type="button" data-page="summary">Сводка</button>
+      <button type="button" data-page="knowledge">База знаний</button>
+    </nav>
+    <p id="notice" role="status"></p>
+    <aside id="reminder" hidden>
+      <p>Уже покормили? Запишите, сколько смеси выпил ребёнок.</p>
+      <button type="button" id="reminder-feed">Записать</button>
+    </aside>
+    <section id="home" aria-label="Быстрая запись">
+      <div class="actions">
+        <button type="button" class="primary" id="add-feed">Записать кормление</button>
+        <button type="button" id="add-diaper">+1 подгузник</button>
+      </div>
+      <form id="feed-form" hidden>
+        <label for="amount">Сколько смеси выпил ребёнок, мл</label>
+        <input id="amount" type="number" inputmode="numeric" min="1" step="1" required>
+        <div class="actions">
+          <button class="primary">Сохранить</button>
+          <button type="button" id="cancel-feed">Отмена</button>
+        </div>
+      </form>
+      <h2>Журнал</h2>
+      <p id="journal-empty">Пока нет записей</p>
+      <ul id="journal"></ul>
+    </section>
+    <section id="summary" hidden>
+      <h2>Сводка расхода</h2>
+      <div class="periods" aria-label="Период">
+        <button type="button" data-period="day" aria-pressed="true">День</button>
+        <button type="button" data-period="week" aria-pressed="false">Неделя</button>
+        <button type="button" data-period="month" aria-pressed="false">Месяц</button>
+      </div>
+      <p id="period-dates"></p>
+      <p id="summary-empty">За этот период пока нет записей</p>
+      <div class="totals" id="totals" hidden></div>
+      <ul id="daily"></ul>
+    </section>
+    <section id="knowledge" hidden>
+      <h2>База знаний</h2>
+      <details>
+        <summary>Как разводить смесь по инструкции на банке?</summary>
+        <p>Проверьте пропорции на упаковке вашей смеси. Сначала отмерьте указанное количество воды, затем добавьте указанное количество порошка.</p>
+      </details>
+      <details>
+        <summary>Сколько хранить готовую смесь?</summary>
+        <p>CDC рекомендует использовать смесь в течение двух часов после приготовления и в течение часа с начала кормления. Если кормление ещё не началось и смесь приготовлена заранее, сразу поставьте её в холодильник и используйте в течение 24 часов.</p>
+      </details>
+      <details>
+        <summary>Что делать с остатком в бутылочке?</summary>
+        <p>После кормления вылейте остаток. В смеси, которая контактировала со слюной ребёнка, могут размножаться бактерии.</p>
+      </details>
+      <p><a href="https://www.cdc.gov/infant-toddler-nutrition/formula-feeding/preparation-and-storage.html">Источник CDC, включая особые меры для младенцев из групп риска</a></p>
+    </section>
+  </main>
+  <dialog id="remove-dialog" aria-labelledby="remove-title">
+    <h2 id="remove-title">Удалить эту запись?</h2>
+    <div class="actions">
+      <button type="button" id="cancel-remove" autofocus>Отмена</button>
+      <button type="button" class="primary" id="confirm-remove">Удалить</button>
+    </div>
+  </dialog>
+</body>
+</html>
