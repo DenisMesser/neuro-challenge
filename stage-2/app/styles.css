@@ -25,7 +25,7 @@ h2 { margin: 20px 0 12px; font-size: 21px; }
 nav, .actions, .periods, .totals { display: flex; flex-wrap: wrap; gap: 8px; }
 .actions > button, .totals > span { flex: 1; }
 
-button, input {
+button, input, select {
   min-height: 44px;
   padding: 10px 14px;
   border: 1px solid #aab8cc;
@@ -54,6 +54,12 @@ form, aside, details, .totals > span, li {
 form, aside { margin: 12px 0; }
 form label { display: block; }
 input { display: block; width: 100%; margin: 8px 0 12px; }
+select { display: block; width: 100%; margin: 6px 0 12px; }
+.row-actions { display: flex; flex-shrink: 0; gap: 4px; }
+.row-actions button { padding-inline: 9px; }
+#manual-times .actions { align-items: center; flex-wrap: nowrap; }
+#manual-times input { width: auto; margin: 0; }
+.home-summary { margin-top: 20px; }
 aside p { margin-top: 0; }
 ul { list-style: none; padding: 0; }
 li { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }

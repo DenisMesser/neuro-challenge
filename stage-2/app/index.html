@@ -14,6 +14,7 @@
       <button type="button" data-page="home" aria-current="page">Запись</button>
       <button type="button" data-page="summary">Сводка</button>
       <button type="button" data-page="knowledge">База знаний</button>
+      <button type="button" data-page="notifications" aria-label="Напоминания" title="Напоминания">🔔</button>
     </nav>
     <p id="notice" role="status"></p>
     <aside id="reminder" hidden>
@@ -33,6 +34,18 @@
           <button type="button" id="cancel-feed">Отмена</button>
         </div>
       </form>
+      <section class="home-summary" aria-labelledby="home-summary-title">
+        <h2 id="home-summary-title">Сводка расхода</h2>
+        <div class="periods" role="group" aria-label="Период сводки на главной">
+          <button type="button" data-period="day" aria-pressed="true">День</button>
+          <button type="button" data-period="week" aria-pressed="false">Неделя</button>
+          <button type="button" data-period="month" aria-pressed="false">Месяц</button>
+        </div>
+        <p id="home-period-dates"></p>
+        <p id="home-summary-empty">За этот период пока нет записей</p>
+        <div class="totals" id="home-totals" hidden></div>
+        <ul id="home-daily"></ul>
+      </section>
       <h2>Журнал</h2>
       <div class="periods" role="group" aria-label="Вид записей">
         <button type="button" data-journal="feed" aria-pressed="true" aria-controls="journal-feed">Кормления</button>
@@ -46,6 +59,35 @@
         <p id="diaper-empty">Пока нет отметок о подгузниках</p>
         <ul id="diaper-list" aria-label="Подгузники"></ul>
       </div>
+    </section>
+    <section id="notifications" hidden>
+      <h2>Напоминания</h2>
+      <form id="reminder-settings">
+        <label for="schedule-mode">Расписание</label>
+        <select id="schedule-mode">
+          <option value="auto">По вчерашним кормлениям</option>
+          <option value="manual">Вручную, каждый день</option>
+          <option value="off">Выключено</option>
+        </select>
+        <div id="manual-times" hidden>
+          <label for="reminder-time">Время напоминания</label>
+          <div class="actions">
+            <input type="time" id="reminder-time">
+            <button type="submit">Добавить</button>
+          </div>
+          <ul id="time-list"></ul>
+        </div>
+        <label for="delivery-mode">На открытой странице</label>
+        <select id="delivery-mode">
+          <option value="silent">Подсказка без звука</option>
+          <option value="sound">Подсказка со звуком</option>
+        </select>
+        <button type="button" id="preview-sound" hidden>Проверить звук</button>
+        <p>Уведомления на экране блокировки недоступны в браузерном каркасе.</p>
+      </form>
+      <h3>История напоминаний</h3>
+      <p id="history-empty">Пока нет напоминаний</p>
+      <ul id="reminder-history"></ul>
     </section>
     <section id="summary" hidden>
       <h2>Сводка расхода</h2>
