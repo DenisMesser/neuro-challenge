@@ -69,6 +69,7 @@ function openFeed(record) {
   editingFeed = record?.id;
   showPage("home");
   el("amount").value = record?.amount ?? "";
+  clearAmountError();
   el("feed-form").hidden = false;
   el("amount").focus();
 }
@@ -76,8 +77,14 @@ function openFeed(record) {
 function closeFeed() {
   editingFeed = undefined;
   el("feed-form").reset();
+  clearAmountError();
   el("feed-form").hidden = true;
   el("add-feed").focus();
+}
+
+function clearAmountError() {
+  el("amount").removeAttribute("aria-invalid");
+  el("amount-error").hidden = true;
 }
 
 function showJournal(type) {
@@ -323,10 +330,19 @@ el("add-feed").addEventListener("click", () => openFeed());
 el("reminder-feed").addEventListener("click", () => openFeed());
 el("cancel-feed").addEventListener("click", closeFeed);
 el("add-diaper").addEventListener("click", () => addRecord("diaper", 1));
+el("amount").addEventListener("input", clearAmountError);
 el("feed-form").addEventListener("submit", (event) => {
   event.preventDefault();
-  const amount = el("amount").valueAsNumber;
-  if (!Number.isSafeInteger(amount) || amount <= 0) return;
+  if (el("feed-form").hidden) return;
+  const input = el("amount");
+  const value = input.value.trim();
+  const amount = Number(value);
+  if (!/^\d+$/.test(value) || !Number.isSafeInteger(amount) || amount <= 0) {
+    input.setAttribute("aria-invalid", "true");
+    el("amount-error").hidden = false;
+    input.focus();
+    return;
+  }
   const saved = editingFeed === undefined
     ? addRecord("feed", amount)
     : saveRecords(records.map((record) => record.id === editingFeed ? { ...record, amount } : record), "Объём кормления обновлён");

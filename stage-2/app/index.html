@@ -24,9 +24,10 @@
         <button type="button" class="primary" id="add-feed">Записать кормление</button>
         <button type="button" id="add-diaper">+1 подгузник</button>
       </div>
-      <form id="feed-form" hidden>
+      <form id="feed-form" novalidate hidden>
         <label for="amount">Сколько смеси выпил ребёнок, мл</label>
-        <input id="amount" type="number" inputmode="numeric" min="1" step="1" required>
+        <input id="amount" type="text" inputmode="numeric" required aria-describedby="amount-error">
+        <p id="amount-error" class="field-error" role="alert" hidden>Введите объём смеси целым числом больше нуля, в миллилитрах.</p>
         <div class="actions">
           <button class="primary">Сохранить</button>
           <button type="button" id="cancel-feed">Отмена</button>

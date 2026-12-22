@@ -70,6 +70,7 @@ form, aside, details, .totals > span, li {
 
 form, aside { margin: 12px 0; }
 form label { display: block; }
+.field-error { color: #9b231e; margin: 0 0 12px; }
 input { display: block; width: 100%; margin: 8px 0 12px; }
 select { display: block; width: 100%; margin: 6px 0 12px; }
 .row-actions { display: flex; flex-shrink: 0; gap: 4px; }
