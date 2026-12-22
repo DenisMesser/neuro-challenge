@@ -39,7 +39,9 @@ function saveRecords(next, message) {
 function addRecord(type, amount) {
   const id = records.reduce((max, record) => Math.max(max, record.id), 0) + 1;
   const next = [...records, { id, type, amount, time: Date.now() }];
-  return saveRecords(next, type === "feed" ? "Кормление записано" : "Подгузник добавлен");
+  const saved = saveRecords(next, type === "feed" ? "Кормление записано" : "Подгузник добавлен");
+  if (saved) showJournal(type);
+  return saved;
 }
 
 function showPage(name) {
@@ -64,9 +66,19 @@ function closeFeed() {
   el("add-feed").focus();
 }
 
+function showJournal(type) {
+  for (const button of document.querySelectorAll("[data-journal]")) {
+    const active = button.dataset.journal === type;
+    button.setAttribute("aria-pressed", String(active));
+    el(button.getAttribute("aria-controls")).hidden = !active;
+  }
+}
+
 function renderJournal() {
-  el("journal-empty").hidden = records.length > 0;
-  el("journal").replaceChildren();
+  const feedList = el("feed-list");
+  const diaperList = el("diaper-list");
+  feedList.replaceChildren();
+  diaperList.replaceChildren();
   for (const record of [...records].reverse()) {
     const row = document.createElement("li");
     const label = document.createElement("span");
@@ -85,8 +97,11 @@ function renderJournal() {
       });
       row.append(remove);
     }
-    el("journal").append(row);
+    const list = record.type === "feed" ? feedList : diaperList;
+    list.append(row);
   }
+  el("feed-empty").hidden = feedList.childElementCount > 0;
+  el("diaper-empty").hidden = diaperList.childElementCount > 0;
 }
 
 function renderSummary() {
@@ -170,6 +185,9 @@ function refresh() {
 
 for (const button of document.querySelectorAll("[data-page]")) {
   button.addEventListener("click", () => showPage(button.dataset.page));
+}
+for (const button of document.querySelectorAll("[data-journal]")) {
+  button.addEventListener("click", () => showJournal(button.dataset.journal));
 }
 for (const button of document.querySelectorAll("[data-period]")) {
   button.addEventListener("click", () => {

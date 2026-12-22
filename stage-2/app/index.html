@@ -34,8 +34,18 @@
         </div>
       </form>
       <h2>Журнал</h2>
-      <p id="journal-empty">Пока нет записей</p>
-      <ul id="journal"></ul>
+      <div class="periods" role="group" aria-label="Вид записей">
+        <button type="button" data-journal="feed" aria-pressed="true" aria-controls="journal-feed">Кормления</button>
+        <button type="button" data-journal="diaper" aria-pressed="false" aria-controls="journal-diaper">Подгузники</button>
+      </div>
+      <div id="journal-feed">
+        <p id="feed-empty">Пока нет записей о кормлениях</p>
+        <ul id="feed-list" aria-label="Кормления"></ul>
+      </div>
+      <div id="journal-diaper" hidden>
+        <p id="diaper-empty">Пока нет отметок о подгузниках</p>
+        <ul id="diaper-list" aria-label="Подгузники"></ul>
+      </div>
     </section>
     <section id="summary" hidden>
       <h2>Сводка расхода</h2>
