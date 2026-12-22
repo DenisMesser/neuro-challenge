@@ -10,18 +10,16 @@
 <body>
   <main>
     <h1>Смесь и подгузники</h1>
-    <nav aria-label="Разделы">
-      <button type="button" data-page="home" aria-current="page">Запись</button>
-      <button type="button" data-page="summary">Сводка</button>
-      <button type="button" data-page="knowledge">База знаний</button>
-      <button type="button" data-page="notifications" aria-label="Напоминания" title="Напоминания">🔔</button>
-    </nav>
     <p id="notice" role="status"></p>
     <aside id="reminder" hidden>
       <p>Уже покормили? Запишите, сколько смеси выпил ребёнок.</p>
       <button type="button" id="reminder-feed">Записать</button>
     </aside>
     <section id="home" aria-label="Быстрая запись">
+      <section class="home-today" aria-label="Расход за сегодня">
+        <p><time id="today-date"></time></p>
+        <div class="totals" id="today-totals"></div>
+      </section>
       <div class="actions">
         <button type="button" class="primary" id="add-feed">Записать кормление</button>
         <button type="button" id="add-diaper">+1 подгузник</button>
@@ -34,18 +32,6 @@
           <button type="button" id="cancel-feed">Отмена</button>
         </div>
       </form>
-      <section class="home-summary" aria-labelledby="home-summary-title">
-        <h2 id="home-summary-title">Сводка расхода</h2>
-        <div class="periods" role="group" aria-label="Период сводки на главной">
-          <button type="button" data-period="day" aria-pressed="true">День</button>
-          <button type="button" data-period="week" aria-pressed="false">Неделя</button>
-          <button type="button" data-period="month" aria-pressed="false">Месяц</button>
-        </div>
-        <p id="home-period-dates"></p>
-        <p id="home-summary-empty">За этот период пока нет записей</p>
-        <div class="totals" id="home-totals" hidden></div>
-        <ul id="home-daily"></ul>
-      </section>
       <h2>Журнал</h2>
       <div class="periods" role="group" aria-label="Вид записей">
         <button type="button" data-journal="feed" aria-pressed="true" aria-controls="journal-feed">Кормления</button>
@@ -118,6 +104,12 @@
       <p><a href="https://www.cdc.gov/infant-toddler-nutrition/formula-feeding/preparation-and-storage.html">Источник CDC, включая особые меры для младенцев из групп риска</a></p>
     </section>
   </main>
+  <nav class="tab-bar" aria-label="Разделы">
+    <button type="button" data-page="home" aria-current="page">Запись</button>
+    <button type="button" data-page="summary">Сводка</button>
+    <button type="button" data-page="knowledge">База знаний</button>
+    <button type="button" data-page="notifications" aria-label="Напоминания" title="Напоминания">🔔</button>
+  </nav>
   <dialog id="remove-dialog" aria-labelledby="remove-title">
     <h2 id="remove-title">Удалить эту запись?</h2>
     <div class="actions">

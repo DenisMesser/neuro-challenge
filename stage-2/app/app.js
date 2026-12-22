@@ -127,25 +127,7 @@ function renderJournal() {
   el("diaper-empty").hidden = diaperList.childElementCount > 0;
 }
 
-function renderSummary() {
-  const from = dayStart(new Date());
-  const until = new Date(from);
-  if (period === "week") {
-    from.setDate(from.getDate() - (from.getDay() + 6) % 7);
-    until.setTime(from.getTime());
-    until.setDate(until.getDate() + 7);
-  } else if (period === "month") {
-    from.setDate(1);
-    until.setTime(from.getTime());
-    until.setMonth(until.getMonth() + 1);
-  } else {
-    until.setDate(until.getDate() + 1);
-  }
-  const last = new Date(until.getTime() - 1);
-  const dates = period === "day"
-    ? dateLabel.format(from)
-    : `${dateLabel.format(from)} — ${dateLabel.format(last)}`;
-
+function summarize(from, until) {
   const days = new Map();
   let milk = 0;
   let diapers = 0;
@@ -162,25 +144,55 @@ function renderSummary() {
     }
     days.set(day, total);
   }
-  for (const prefix of ["", "home-"]) {
-    el(prefix + "period-dates").textContent = dates;
-    el(prefix + "summary-empty").hidden = days.size > 0;
-    const totals = el(prefix + "totals");
-    totals.hidden = days.size === 0;
-    totals.replaceChildren();
-    for (const label of [`Смесь: ${milk} мл`, `Подгузники: ${diapers} шт.`]) {
-      const item = document.createElement("span");
-      item.textContent = label;
-      totals.append(item);
-    }
-    const daily = el(prefix + "daily");
-    daily.replaceChildren();
-    if (period === "day") continue;
-    for (const [day, total] of [...days].sort(([a], [b]) => b - a)) {
-      const row = document.createElement("li");
-      row.textContent = `${dateLabel.format(day)} · ${total.milk} мл · ${total.diapers} шт.`;
-      daily.append(row);
-    }
+  return { days, milk, diapers };
+}
+
+function renderTotals(container, { milk, diapers }) {
+  container.replaceChildren();
+  for (const label of [`Смесь: ${milk} мл`, `Подгузники: ${diapers} шт.`]) {
+    const item = document.createElement("span");
+    item.textContent = label;
+    container.append(item);
+  }
+}
+
+function renderToday() {
+  const today = dayStart(new Date());
+  const tomorrow = new Date(today);
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  el("today-date").textContent = dateLabel.format(today);
+  renderTotals(el("today-totals"), summarize(today, tomorrow));
+}
+
+function renderSummary() {
+  const from = dayStart(new Date());
+  const until = new Date(from);
+  if (period === "week") {
+    from.setDate(from.getDate() - (from.getDay() + 6) % 7);
+    until.setTime(from.getTime());
+    until.setDate(until.getDate() + 7);
+  } else if (period === "month") {
+    from.setDate(1);
+    until.setTime(from.getTime());
+    until.setMonth(until.getMonth() + 1);
+  } else {
+    until.setDate(until.getDate() + 1);
+  }
+  const last = new Date(until.getTime() - 1);
+  el("period-dates").textContent = period === "day"
+    ? dateLabel.format(from)
+    : `${dateLabel.format(from)} — ${dateLabel.format(last)}`;
+  const summary = summarize(from, until);
+  el("summary-empty").hidden = summary.days.size > 0;
+  el("totals").hidden = summary.days.size === 0;
+  renderTotals(el("totals"), summary);
+  const daily = el("daily");
+  daily.replaceChildren();
+  if (period === "day") return;
+  for (const [day, total] of [...summary.days].sort(([a], [b]) => b - a)) {
+    const row = document.createElement("li");
+    row.textContent = `${dateLabel.format(day)} · ${total.milk} мл · ${total.diapers} шт.`;
+    daily.append(row);
   }
 }
 
@@ -283,6 +295,7 @@ function renderReminder() {
 
 function refresh() {
   renderJournal();
+  renderToday();
   renderSummary();
   renderReminder();
 }
@@ -348,4 +361,7 @@ el("reminder-settings").addEventListener("submit", (event) => {
 renderReminderSettings();
 refresh();
 window.addEventListener("focus", refresh);
-window.setInterval(renderReminder, 15000);
+window.setInterval(() => {
+  renderToday();
+  renderReminder();
+}, 15000);
