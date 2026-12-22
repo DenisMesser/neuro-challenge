@@ -11,6 +11,8 @@ let period = "day";
 let pendingRemoval;
 let editingFeed;
 let audioContext;
+let lastContentPage = "home";
+let activeReminder;
 let reminders = { mode: "auto", delivery: "silent", times: [], history: [] };
 
 try {
@@ -56,11 +58,13 @@ function addRecord(type, amount) {
 }
 
 function showPage(name) {
+  if (name !== "notifications") lastContentPage = name;
   for (const link of document.querySelectorAll("[data-page]")) {
     const active = link.dataset.page === name;
     el(link.dataset.page).hidden = !active;
     if (active) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
+    if (link.dataset.page === "notifications") link.setAttribute("aria-expanded", String(active));
   }
   if (name === "summary") renderSummary();
 }
@@ -266,6 +270,7 @@ function playReminderSound() {
 }
 
 function renderReminder() {
+  activeReminder = undefined;
   if (reminders.mode === "off") {
     el("reminder").hidden = true;
     return;
@@ -290,10 +295,11 @@ function renderReminder() {
   const due = times.filter((time) => time <= +now);
   const latest = due.at(-1);
   const previous = due.at(-2) ?? (+today - 1);
-  const show = latest !== undefined && !feedings.some(
+  const show = latest !== undefined && !reminders.dismissed?.includes(latest) && !feedings.some(
     ({ time }) => time > previous && time <= +now
   );
   el("reminder").hidden = !show;
+  if (show) activeReminder = latest;
   if (show && !reminders.history.includes(latest)) {
     saveReminders({ ...reminders, history: [latest, ...reminders.history].slice(0, 50) });
     if (reminders.delivery === "sound") playReminderSound();
@@ -309,8 +315,13 @@ function refresh() {
 
 for (const button of document.querySelectorAll("[data-page]")) {
   button.addEventListener("click", () => {
-    showPage(button.dataset.page);
-    if (button.dataset.page === "notifications" && reminders.delivery === "sound") enableSound();
+    const target = button.dataset.page;
+    if (target === "notifications" && !el("notifications").hidden) {
+      showPage(lastContentPage);
+      return;
+    }
+    showPage(target);
+    if (target === "notifications" && reminders.delivery === "sound") enableSound();
   });
 }
 for (const button of document.querySelectorAll("[data-journal]")) {
@@ -328,6 +339,13 @@ for (const button of document.querySelectorAll("[data-period]")) {
 
 el("add-feed").addEventListener("click", () => openFeed());
 el("reminder-feed").addEventListener("click", () => openFeed());
+el("dismiss-reminder").addEventListener("click", () => {
+  if (activeReminder === undefined) return;
+  const next = { ...reminders, dismissed: [activeReminder, ...(reminders.dismissed ?? [])].slice(0, 50) };
+  if (!saveReminders(next)) reminders = next;
+  renderReminder();
+  document.querySelector('[data-page="notifications"]').focus();
+});
 el("cancel-feed").addEventListener("click", closeFeed);
 el("add-diaper").addEventListener("click", () => addRecord("diaper", 1));
 el("amount").addEventListener("input", clearAmountError);

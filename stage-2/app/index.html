@@ -10,11 +10,12 @@
 <body>
   <main>
     <div class="top-bar">
-      <button type="button" data-page="notifications" aria-label="Напоминания" title="Напоминания">🔔</button>
+      <button type="button" data-page="notifications" aria-label="Напоминания" aria-controls="notifications" aria-expanded="false" title="Напоминания">🔔</button>
     </div>
     <h1>Смесь и подгузники</h1>
     <p id="notice" role="status"></p>
     <aside id="reminder" hidden>
+      <button type="button" id="dismiss-reminder" aria-label="Закрыть напоминание">×</button>
       <p>Уже покормили? Запишите, сколько смеси выпил ребёнок.</p>
       <button type="button" id="reminder-feed">Записать</button>
     </aside>
