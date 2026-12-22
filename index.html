@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Смесь и подгузники</title>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600&amp;display=swap">
-  <link rel="stylesheet" href="styles.css?v=4">
+  <link rel="stylesheet" href="styles.css?v=5">
   <script src="app.js" defer></script>
 </head>
 <body>
@@ -49,12 +49,12 @@
     </symbol>
   </svg>
   <div class="app-shell">
+  <button type="button" class="icon-button notification-button" data-page="notifications" aria-label="Напоминания" aria-controls="notifications" aria-expanded="false" title="Напоминания">
+    <svg class="icon" aria-hidden="true"><use href="#icon-bell"/></svg>
+  </button>
   <main>
     <div class="top-bar">
       <h1 id="page-title">Смесь и подгузники</h1>
-      <button type="button" class="icon-button" data-page="notifications" aria-label="Напоминания" aria-controls="notifications" aria-expanded="false" title="Напоминания">
-        <svg class="icon" aria-hidden="true"><use href="#icon-bell"/></svg>
-      </button>
     </div>
     <aside id="reminder" hidden>
       <button type="button" class="icon-button" id="dismiss-reminder" aria-label="Закрыть напоминание">
