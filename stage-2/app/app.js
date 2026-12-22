@@ -4,6 +4,7 @@ const storageKey = "neuro-challenge.stage-2.journal";
 const remindersKey = "neuro-challenge.stage-2.reminders";
 const el = (id) => document.getElementById(id);
 const dateLabel = new Intl.DateTimeFormat("ru", { day: "numeric", month: "short" });
+const fullDateLabel = new Intl.DateTimeFormat("ru", { day: "numeric", month: "short", year: "numeric" });
 const timeLabel = new Intl.DateTimeFormat("ru", { hour: "2-digit", minute: "2-digit" });
 let records = [];
 let storageReadable = true;
@@ -13,6 +14,8 @@ let editingFeed;
 let audioContext;
 let lastContentPage = "home";
 let activeReminder;
+let noticeTimer;
+let undoDiaper;
 let reminders = { mode: "auto", delivery: "silent", times: [], history: [] };
 
 try {
@@ -21,44 +24,66 @@ try {
 } catch {
   records = [];
   storageReadable = false;
-  el("notice").textContent = "Не удалось открыть журнал на этом устройстве.";
+  showNotice("Не удалось открыть журнал на этом устройстве.", "error");
 }
 
 try {
   const saved = JSON.parse(localStorage.getItem(remindersKey));
   if (saved && Array.isArray(saved.times) && Array.isArray(saved.history)) reminders = saved;
 } catch {
-  el("notice").textContent = "Не удалось открыть настройки напоминаний.";
+  showNotice("Не удалось открыть настройки напоминаний.", "error");
+}
+
+function showNotice(message, kind = "success", diaperToUndo) {
+  clearTimeout(noticeTimer);
+  undoDiaper = diaperToUndo;
+  el("undo-notice").hidden = !undoDiaper;
+  const notice = el("notice");
+  notice.dataset.kind = kind;
+  el("notice-icon").setAttribute("href", kind === "success" ? "#icon-check" : "#icon-info");
+  el("notice-text").textContent = message;
+  notice.dataset.visible = "true";
+  noticeTimer = window.setTimeout(() => {
+    delete notice.dataset.visible;
+    el("notice-text").textContent = "";
+    el("undo-notice").hidden = true;
+    undoDiaper = undefined;
+  }, undoDiaper ? 6500 : kind === "success" ? 2800 : 6000);
 }
 
 function dayStart(date) {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate());
 }
 
-function saveRecords(next, message) {
+function saveRecords(next, message, diaperToUndo) {
   try {
     if (!storageReadable) throw new Error("Journal unavailable");
     localStorage.setItem(storageKey, JSON.stringify(next));
   } catch {
-    el("notice").textContent = "Не удалось сохранить запись. Проверьте доступ браузера к хранилищу.";
+    showNotice("Не удалось сохранить запись. Проверьте доступ браузера к хранилищу.", "error");
     return false;
   }
   records = next;
-  el("notice").textContent = message;
+  showNotice(message, "success", diaperToUndo);
   refresh();
   return true;
 }
 
 function addRecord(type, amount) {
   const id = records.reduce((max, record) => Math.max(max, record.id), 0) + 1;
-  const next = [...records, { id, type, amount, time: Date.now() }];
-  const saved = saveRecords(next, type === "feed" ? "Кормление записано" : "Подгузник добавлен");
+  const record = { id, type, amount, time: Date.now() };
+  const saved = saveRecords(
+    [...records, record],
+    type === "feed" ? "Кормление записано" : "Подгузник добавлен",
+    type === "diaper" ? record : undefined
+  );
   if (saved) showJournal(type);
   return saved;
 }
 
 function showPage(name) {
   if (name !== "notifications") lastContentPage = name;
+  el("page-title").textContent = el(name).dataset.title;
   for (const link of document.querySelectorAll("[data-page]")) {
     const active = link.dataset.page === name;
     el(link.dataset.page).hidden = !active;
@@ -69,21 +94,30 @@ function showPage(name) {
   if (name === "summary") renderSummary();
 }
 
+function positionFeedSheet() {
+  const viewport = window.visualViewport;
+  if (!viewport) return;
+  const bottom = Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop);
+  el("feed-sheet").style.setProperty("--keyboard-inset", `${bottom}px`);
+  el("feed-sheet").style.setProperty("--visible-height", `${viewport.height}px`);
+}
+
 function openFeed(record) {
   editingFeed = record?.id;
   showPage("home");
+  el("feed-title").textContent = record ? "Изменить кормление" : "Записать кормление";
   el("amount").value = record?.amount ?? "";
   clearAmountError();
-  el("feed-form").hidden = false;
-  el("amount").focus();
+  positionFeedSheet();
+  el("feed-sheet").showModal();
 }
 
-function closeFeed() {
+function resetFeed() {
+  if (el("feed-sheet").open) return;
   editingFeed = undefined;
   el("feed-form").reset();
   clearAmountError();
-  el("feed-form").hidden = true;
-  el("add-feed").focus();
+  if (document.activeElement === document.body) el("add-feed").focus({ preventScroll: true });
 }
 
 function clearAmountError() {
@@ -99,6 +133,18 @@ function showJournal(type) {
   }
 }
 
+function journalAction(icon, label, onClick) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "icon-button";
+  button.setAttribute("aria-label", label);
+  const symbol = el("action-icon").content.cloneNode(true);
+  symbol.querySelector("use").setAttribute("href", `#icon-${icon}`);
+  button.append(symbol);
+  button.addEventListener("click", onClick);
+  return button;
+}
+
 function renderJournal() {
   const feedList = el("feed-list");
   const diaperList = el("diaper-list");
@@ -106,31 +152,24 @@ function renderJournal() {
   diaperList.replaceChildren();
   for (const record of [...records].reverse()) {
     const row = document.createElement("li");
-    const label = document.createElement("span");
+    row.className = "journal-row";
     const date = new Date(record.time);
-    const event = record.type === "feed" ? `Смесь · ${record.amount} мл` : "Подгузник · 1 шт.";
-    label.textContent = `${event} · ${dateLabel.format(date)}, ${timeLabel.format(date)}`;
-    row.append(label);
+    const title = document.createElement("strong");
+    title.textContent = record.type === "feed" ? `${record.amount} мл` : "1 подгузник";
+    const timestamp = document.createElement("time");
+    timestamp.dateTime = date.toISOString();
+    timestamp.textContent = `${fullDateLabel.format(date)}, ${timeLabel.format(date)}`;
     const actions = document.createElement("span");
     actions.className = "row-actions";
     if (record.type === "feed") {
-      const edit = document.createElement("button");
-      edit.type = "button";
-      edit.textContent = "✎";
-      edit.setAttribute("aria-label", "Изменить объём кормления");
-      edit.addEventListener("click", () => openFeed(record));
-      actions.append(edit);
+      actions.append(journalAction("edit", "Изменить объём кормления", () => openFeed(record)));
     }
-    const remove = document.createElement("button");
-    remove.type = "button";
-    remove.textContent = "🗑";
-    remove.setAttribute("aria-label", record.type === "feed" ? "Удалить кормление" : "Удалить отметку о подгузнике");
-    remove.addEventListener("click", () => {
+    const deleteLabel = record.type === "feed" ? "Удалить кормление" : "Удалить отметку о подгузнике";
+    actions.append(journalAction("trash", deleteLabel, () => {
       pendingRemoval = record.id;
       el("remove-dialog").showModal();
-    });
-    actions.append(remove);
-    row.append(actions);
+    }));
+    row.append(title, actions, timestamp);
     const list = record.type === "feed" ? feedList : diaperList;
     list.append(row);
   }
@@ -160,9 +199,13 @@ function summarize(from, until) {
 
 function renderTotals(container, { milk, diapers }) {
   container.replaceChildren();
-  for (const label of [`Смесь: ${milk} мл`, `Подгузники: ${diapers} шт.`]) {
+  for (const [label, value] of [["Смесь", `${milk} мл`], ["Подгузники", `${diapers} шт.`]]) {
     const item = document.createElement("span");
-    item.textContent = label;
+    const caption = document.createElement("span");
+    caption.textContent = label;
+    const amount = document.createElement("strong");
+    amount.textContent = value;
+    item.append(caption, " ", amount);
     container.append(item);
   }
 }
@@ -171,7 +214,7 @@ function renderToday() {
   const today = dayStart(new Date());
   const tomorrow = new Date(today);
   tomorrow.setDate(tomorrow.getDate() + 1);
-  el("today-date").textContent = dateLabel.format(today);
+  el("today-date").textContent = fullDateLabel.format(today);
   renderTotals(el("today-totals"), summarize(today, tomorrow));
 }
 
@@ -211,7 +254,7 @@ function saveReminders(next) {
   try {
     localStorage.setItem(remindersKey, JSON.stringify(next));
   } catch {
-    el("notice").textContent = "Не удалось сохранить настройки напоминаний.";
+    showNotice("Не удалось сохранить настройки напоминаний.", "error");
     return false;
   }
   reminders = next;
@@ -220,8 +263,12 @@ function saveReminders(next) {
 }
 
 function renderReminderSettings() {
-  el("schedule-mode").value = reminders.mode;
-  el("delivery-mode").value = reminders.delivery;
+  for (const input of el("schedule-mode").querySelectorAll('input[type="radio"]')) {
+    input.checked = input.value === reminders.mode;
+  }
+  for (const input of el("delivery-mode").querySelectorAll('input[type="radio"]')) {
+    input.checked = input.value === reminders.delivery;
+  }
   el("preview-sound").hidden = reminders.delivery !== "sound";
   el("manual-times").hidden = reminders.mode !== "manual";
   el("time-list").replaceChildren();
@@ -252,7 +299,7 @@ async function enableSound() {
     audioContext ??= new AudioContext();
     await audioContext.resume();
   } catch {
-    el("notice").textContent = "Браузер не разрешил звук. Подсказки остаются на странице.";
+    showNotice("Браузер не разрешил звук. Подсказки остаются на странице.", "error");
   }
 }
 
@@ -273,6 +320,7 @@ function renderReminder() {
   activeReminder = undefined;
   if (reminders.mode === "off") {
     el("reminder").hidden = true;
+    el("next-reminder").textContent = "Напоминания выключены.";
     return;
   }
   const now = new Date();
@@ -294,10 +342,19 @@ function renderReminder() {
   const times = [...new Set(reminders.mode === "manual" ? manual : automatic)].sort((a, b) => a - b);
   const due = times.filter((time) => time <= +now);
   const latest = due.at(-1);
-  const previous = due.at(-2) ?? (+today - 1);
-  const show = latest !== undefined && !reminders.dismissed?.includes(latest) && !feedings.some(
-    ({ time }) => time > previous && time <= +now
-  );
+  const wantsPrompt = (slot, index) => {
+    const previous = times[index - 1] ?? (+today - 1);
+    return !reminders.dismissed?.includes(slot) && !feedings.some(
+      ({ time }) => time > previous && time <= +now
+    );
+  };
+  const show = latest !== undefined && wantsPrompt(latest, due.length - 1);
+  const next = times.find((slot, index) => slot > +now && wantsPrompt(slot, index));
+  let status;
+  if (next !== undefined) status = `Следующее напоминание сегодня в ${timeLabel.format(next)}.`;
+  else if (times.length) status = show ? "Сейчас есть напоминание о записи." : "На сегодня больше нет напоминаний.";
+  else status = reminders.mode === "manual" ? "Добавьте время напоминания." : "Пока нет записей о вчерашних кормлениях.";
+  el("next-reminder").textContent = status;
   el("reminder").hidden = !show;
   if (show) activeReminder = latest;
   if (show && !reminders.history.includes(latest)) {
@@ -346,17 +403,28 @@ el("dismiss-reminder").addEventListener("click", () => {
   renderReminder();
   document.querySelector('[data-page="notifications"]').focus();
 });
-el("cancel-feed").addEventListener("click", closeFeed);
+el("cancel-feed").addEventListener("click", () => el("feed-sheet").close());
+el("feed-sheet").addEventListener("close", resetFeed);
+window.visualViewport?.addEventListener("resize", positionFeedSheet);
+window.visualViewport?.addEventListener("scroll", positionFeedSheet);
 el("add-diaper").addEventListener("click", () => addRecord("diaper", 1));
+el("undo-notice").addEventListener("click", () => {
+  if (!undoDiaper) return;
+  if (records.includes(undoDiaper)) {
+    saveRecords(records.filter((record) => record !== undoDiaper), "Отметка отменена");
+  }
+  if (!el("home").hidden) el("add-diaper").focus({ preventScroll: true });
+});
 el("amount").addEventListener("input", clearAmountError);
 el("feed-form").addEventListener("submit", (event) => {
   event.preventDefault();
-  if (el("feed-form").hidden) return;
+  if (!el("feed-sheet").open) return;
   const input = el("amount");
   const value = input.value.trim();
   const amount = Number(value);
   if (!/^\d+$/.test(value) || !Number.isSafeInteger(amount) || amount <= 0) {
     input.setAttribute("aria-invalid", "true");
+    el("amount-error").textContent = "Введите объём смеси целым числом больше нуля, в миллилитрах.";
     el("amount-error").hidden = false;
     input.focus();
     return;
@@ -364,7 +432,11 @@ el("feed-form").addEventListener("submit", (event) => {
   const saved = editingFeed === undefined
     ? addRecord("feed", amount)
     : saveRecords(records.map((record) => record.id === editingFeed ? { ...record, amount } : record), "Объём кормления обновлён");
-  if (saved) closeFeed();
+  if (saved) el("feed-sheet").close();
+  else {
+    el("amount-error").textContent = "Не удалось сохранить кормление. Проверьте доступ браузера к хранилищу.";
+    el("amount-error").hidden = false;
+  }
 });
 el("cancel-remove").addEventListener("click", () => el("remove-dialog").close());
 el("confirm-remove").addEventListener("click", () => {
@@ -373,11 +445,12 @@ el("confirm-remove").addEventListener("click", () => {
 });
 
 el("schedule-mode").addEventListener("change", (event) => {
-  saveReminders({ ...reminders, mode: event.target.value });
-  renderReminder();
+  if (saveReminders({ ...reminders, mode: event.target.value })) renderReminder();
+  else renderReminderSettings();
 });
 el("delivery-mode").addEventListener("change", (event) => {
-  if (saveReminders({ ...reminders, delivery: event.target.value }) && reminders.delivery === "sound") enableSound();
+  if (!saveReminders({ ...reminders, delivery: event.target.value })) renderReminderSettings();
+  else if (reminders.delivery === "sound") enableSound();
 });
 el("preview-sound").addEventListener("click", async () => {
   await enableSound();
