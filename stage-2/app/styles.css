@@ -252,7 +252,10 @@ button.primary:active { background-color: #203f60; }
   padding: 4px 7px 4px 4px;
   border-radius: var(--radius-pill);
   font-size: 0.8125rem;
+  -webkit-tap-highlight-color: transparent;
+  transition-property: background-color, border-color, color;
 }
+.journal-tabs button:active { transform: none; }
 .journal-tabs button[aria-pressed="false"] { background-color: #f8f7f8; }
 .journal-icon {
   display: grid;
@@ -356,6 +359,8 @@ form label.choice {
 .home-today, .journal-row {
   border-color: #ffffffa8;
   background-color: #ffffff38;
+}
+.home-today {
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
 }
