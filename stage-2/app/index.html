@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Смесь и подгузники</title>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600&amp;display=swap">
-  <link rel="stylesheet" href="styles.css?v=6">
-  <script src="app.js" defer></script>
+  <link rel="stylesheet" href="styles.css?v=7">
+  <script src="app.js?v=7" defer></script>
 </head>
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" hidden aria-hidden="true">
@@ -65,8 +65,24 @@
     </aside>
     <section id="home" data-title="Смесь и подгузники" aria-label="Быстрая запись">
       <p class="app-purpose">Помогает не забыть записать кормление и сразу увидеть расход смеси и подгузников.</p>
-      <section class="home-today" aria-label="Расход за сегодня">
-        <time id="today-date" class="today-date"></time>
+      <section class="home-today" aria-label="Расход за выбранный день">
+        <section id="day-picker" class="day-picker" aria-label="Выбор даты">
+        <div class="day-picker-header">
+          <div aria-live="polite" aria-atomic="true">
+            <h2 id="day-heading">Сегодня</h2>
+            <p id="day-caption"></p>
+          </div>
+          <div class="week-arrows">
+            <button type="button" id="prev-week" class="icon-button" aria-label="Предыдущая неделя">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg>
+            </button>
+            <button type="button" id="next-week" class="icon-button" aria-label="Следующая неделя" disabled>
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg>
+            </button>
+          </div>
+        </div>
+        <div id="week-days" class="week-days" role="group" aria-label="Дни недели"></div>
+        </section>
         <div class="totals" id="today-totals"></div>
       </section>
       <div class="quick-actions">
@@ -153,6 +169,7 @@
         <button type="button" data-period="week" aria-pressed="false">Неделя</button>
         <button type="button" data-period="month" aria-pressed="false">Месяц</button>
       </div>
+
       <p id="period-dates"></p>
       <p id="summary-empty">За этот период пока нет записей</p>
       <div class="totals" id="totals" hidden></div>

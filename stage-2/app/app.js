@@ -5,10 +5,13 @@ const remindersKey = "neuro-challenge.stage-2.reminders";
 const el = (id) => document.getElementById(id);
 const dateLabel = new Intl.DateTimeFormat("ru", { day: "numeric", month: "short" });
 const fullDateLabel = new Intl.DateTimeFormat("ru", { day: "numeric", month: "short", year: "numeric" });
+const weekdayLabel = new Intl.DateTimeFormat("ru", { weekday: "short" });
+const accessibleDateLabel = new Intl.DateTimeFormat("ru", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
 const timeLabel = new Intl.DateTimeFormat("ru", { hour: "2-digit", minute: "2-digit" });
 let records = [];
 let storageReadable = true;
 let period = "day";
+let selectedDay = dayStart(new Date());
 let pendingRemoval;
 let editingFeed;
 let audioContext;
@@ -77,7 +80,11 @@ function addRecord(type, amount) {
     type === "feed" ? "Кормление записано" : "Подгузник добавлен",
     type === "diaper" ? record : undefined
   );
-  if (saved) showJournal(type);
+  if (saved) {
+    selectedDay = dayStart(new Date());
+    renderHomeDay();
+    showJournal(type);
+  }
   return saved;
 }
 
@@ -151,6 +158,7 @@ function renderJournal() {
   feedList.replaceChildren();
   diaperList.replaceChildren();
   for (const record of [...records].reverse()) {
+    if (+dayStart(new Date(record.time)) !== +selectedDay) continue;
     const row = document.createElement("li");
     row.className = "journal-row";
     const date = new Date(record.time);
@@ -211,11 +219,58 @@ function renderTotals(container, { milk, diapers }) {
 }
 
 function renderToday() {
-  const today = dayStart(new Date());
-  const tomorrow = new Date(today);
+  const tomorrow = new Date(selectedDay);
   tomorrow.setDate(tomorrow.getDate() + 1);
-  el("today-date").textContent = fullDateLabel.format(today);
-  renderTotals(el("today-totals"), summarize(today, tomorrow));
+  renderTotals(el("today-totals"), summarize(selectedDay, tomorrow));
+}
+
+function renderHomeDay() {
+  renderDayPicker(dayStart(new Date()));
+  renderJournal();
+  renderToday();
+  const today = +selectedDay === +dayStart(new Date());
+  el("feed-empty").textContent = today ? "Запишите первое кормление, чтобы увидеть расход смеси." : "За этот день кормлений нет.";
+  el("diaper-empty").textContent = today ? "Нажмите «+1 подгузник», чтобы начать считать расход." : "За этот день отметок о подгузниках нет.";
+}
+
+function mondayOf(date) {
+  const monday = dayStart(date);
+  monday.setDate(monday.getDate() - (monday.getDay() + 6) % 7);
+  return monday;
+}
+
+function renderDayPicker(today) {
+  const yesterday = new Date(today);
+  yesterday.setDate(yesterday.getDate() - 1);
+  el("day-heading").textContent = +selectedDay === +today
+    ? "Сегодня"
+    : +selectedDay === +yesterday ? "Вчера" : dateLabel.format(selectedDay);
+  el("day-caption").textContent = accessibleDateLabel.format(selectedDay);
+  el("next-week").disabled = +mondayOf(selectedDay) >= +mondayOf(today);
+
+  const weekDays = el("week-days");
+  weekDays.replaceChildren();
+  const monday = mondayOf(selectedDay);
+  for (let index = 0; index < 7; index++) {
+    const date = new Date(monday);
+    date.setDate(date.getDate() + index);
+    const button = document.createElement("button");
+    button.type = "button";
+    button.disabled = +date > +today;
+    button.setAttribute("aria-pressed", String(+date === +selectedDay));
+    button.setAttribute("aria-label", accessibleDateLabel.format(date));
+    const weekday = document.createElement("span");
+    weekday.textContent = weekdayLabel.format(date);
+    const day = document.createElement("span");
+    day.textContent = String(date.getDate());
+    button.append(weekday, day);
+    button.addEventListener("click", () => {
+      selectedDay = date;
+      renderHomeDay();
+      weekDays.querySelector('[aria-pressed="true"]').focus({ preventScroll: true });
+    });
+    weekDays.append(button);
+  }
 }
 
 function renderSummary() {
@@ -364,8 +419,7 @@ function renderReminder() {
 }
 
 function refresh() {
-  renderJournal();
-  renderToday();
+  renderHomeDay();
   renderSummary();
   renderReminder();
 }
@@ -393,6 +447,18 @@ for (const button of document.querySelectorAll("[data-period]")) {
     renderSummary();
   });
 }
+
+el("prev-week").addEventListener("click", () => {
+  selectedDay.setDate(selectedDay.getDate() - 7);
+  renderHomeDay();
+});
+el("next-week").addEventListener("click", () => {
+  const today = dayStart(new Date());
+  const next = new Date(selectedDay);
+  next.setDate(next.getDate() + 7);
+  selectedDay = +next > +today ? today : next;
+  renderHomeDay();
+});
 
 el("add-feed").addEventListener("click", () => openFeed());
 el("reminder-feed").addEventListener("click", () => openFeed());
