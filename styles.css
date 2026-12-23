@@ -72,12 +72,14 @@ h1, h2, h3 { font-weight: 500; letter-spacing: -0.02em; }
   width: 20px;
   height: 20px;
   fill: none;
-  stroke: currentColor;
+  stroke: #202124;
   stroke-width: 1.6;
   stroke-linecap: round;
   stroke-linejoin: round;
   flex: none;
 }
+
+svg symbol > * { vector-effect: non-scaling-stroke; }
 
 .top-bar {
   display: flex;
@@ -123,8 +125,8 @@ h1, h2, h3 { font-weight: 500; letter-spacing: -0.02em; }
 
 .tab-bar button[aria-current="page"] {
   border-color: #ffffffb3;
-  background-color: #c6d9eb8c;
-  color: #233e53;
+  background-color: #d5c5f28c;
+  color: #4d3299;
 }
 
 button, input {
@@ -229,7 +231,6 @@ button.primary:active { background-color: #203f60; }
 .quick-actions button + button { background-color: #f6faffde; }
 .quick-actions button > span:last-child { align-self: center; }
 .quick-symbol { display: grid; place-items: center; color: #354d5c; }
-.quick-symbol .icon { width: 48px; height: 48px; stroke-width: 1.15; }
 .quick-count { font-size: 2.6rem; font-weight: 400; line-height: 1; }
 
 .journal-divider {
@@ -440,8 +441,7 @@ summary, a { transition: color 160ms ease; }
   background-color: transparent;
   color: #25496d;
 }
-.toast .icon { width: 16px; height: 16px; color: #316647; }
-.toast[data-kind="error"] .icon { color: #9b231e; }
+.toast .icon { width: 16px; height: 16px; }
 dialog { max-width: calc(100% - 36px); border: 1px solid #aab8cc; border-radius: var(--radius-panel); color: inherit; }
 dialog h2 { margin-top: 0; }
 dialog::backdrop { background: #18263d80; }
@@ -489,7 +489,13 @@ dialog::backdrop { background: #18263d80; }
 .feed-sheet input { font-size: 1rem; }
 
 /* КорБеби: цветовые акценты и дневной журнал */
-.top-bar h1 { font-size: clamp(2rem, 8vw, 2.65rem); line-height: 1.08; }
+.top-bar h1 { font-size: clamp(1.35rem, 5.6vw, 1.65rem); line-height: 1.2; }
+.app-shell:has(#home:not([hidden])) .top-bar h1 {
+  color: #6742bc;
+  font-size: clamp(2rem, 8vw, 2.65rem);
+  font-weight: 700;
+  line-height: 1.08;
+}
 .quick-actions button {
   position: relative;
   isolation: isolate;
@@ -509,8 +515,11 @@ dialog::backdrop { background: #18263d80; }
   font-weight: 600;
 }
 .quick-actions button + button {
-  background: linear-gradient(180deg, #ffad55, #ed7836 35%, #8d3008 68%);
+  background: linear-gradient(180deg, #ffad55, #f88138 44%, #bf480d);
   box-shadow: inset 0 1px #ffffff8a, 0 9px 20px #9b542727;
+  color: #fff;
+  font-weight: 500;
+  text-shadow: 0 1px 2px #782b2280;
 }
 .quick-actions button > span:last-child { position: relative; z-index: 1; grid-row: 2; max-width: 11ch; }
 .quick-art {
