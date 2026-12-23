@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Смесь и подгузники</title>
+  <title>КорБеби — журнал кормлений</title>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600&amp;display=swap">
-  <link rel="stylesheet" href="styles.css?v=7">
-  <script src="app.js?v=7" defer></script>
+  <link rel="stylesheet" href="styles.css?v=8">
+  <script src="app.js?v=8" defer></script>
 </head>
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" hidden aria-hidden="true">
@@ -54,7 +54,7 @@
   </button>
   <main>
     <div class="top-bar">
-      <h1 id="page-title">Смесь и подгузники</h1>
+      <h1 id="page-title">КорБеби</h1>
     </div>
     <aside id="reminder" hidden>
       <button type="button" class="icon-button" id="dismiss-reminder" aria-label="Закрыть напоминание">
@@ -63,7 +63,7 @@
       <p>Уже покормили? Запишите, сколько смеси выпил ребёнок.</p>
       <button type="button" id="reminder-feed">Записать</button>
     </aside>
-    <section id="home" data-title="Смесь и подгузники" aria-label="Быстрая запись">
+    <section id="home" data-title="КорБеби" aria-label="Быстрая запись">
       <p class="app-purpose">Помогает не забыть записать кормление и сразу увидеть расход смеси и подгузников.</p>
       <section class="home-today" aria-label="Расход за выбранный день">
         <section id="day-picker" class="day-picker" aria-label="Выбор даты">
@@ -87,16 +87,16 @@
       </section>
       <div class="quick-actions">
         <button type="button" id="add-feed">
-          <span class="quick-symbol"><svg class="icon" aria-hidden="true"><use href="#icon-bottle-add"/></svg></span>
+          <img class="quick-art" src="./bottle-3d.png" alt="" aria-hidden="true">
           <span>Записать кормление</span>
         </button>
         <button type="button" id="add-diaper" aria-label="+1 подгузник">
-          <span class="quick-symbol quick-count" aria-hidden="true">+1</span>
+          <img class="quick-art" src="./diaper-3d.png" alt="" aria-hidden="true">
           <span>Подгузник</span>
         </button>
       </div>
       <hr class="journal-divider">
-      <h2 class="journal-title">Журнал</h2>
+      <h2 class="journal-title" id="journal-title">Сегодняшнее кормление</h2>
       <div class="journal-tabs" role="group" aria-label="Вид записей">
         <button type="button" data-journal="feed" aria-pressed="true" aria-controls="journal-feed">
           <span class="journal-icon"><svg class="icon" aria-hidden="true"><use href="#icon-bottle"/></svg></span>
@@ -163,7 +163,7 @@
       <p id="history-empty">Пока нет напоминаний</p>
       <ul id="reminder-history"></ul>
     </section>
-    <section id="summary" data-title="Сводка" hidden>
+    <section id="summary" data-title="История" hidden>
       <div class="periods" aria-label="Период">
         <button type="button" data-period="day" aria-pressed="true">День</button>
         <button type="button" data-period="week" aria-pressed="false">Неделя</button>
@@ -174,6 +174,8 @@
       <p id="summary-empty">За этот период пока нет записей</p>
       <div class="totals" id="totals" hidden></div>
       <ul id="daily"></ul>
+      <h2 class="history-title">Записи за период</h2>
+      <ul id="history-records" aria-label="Записи за выбранный период"></ul>
     </section>
     <section id="knowledge" data-title="База знаний" hidden>
       <details>
@@ -198,7 +200,7 @@
     </button>
     <button type="button" data-page="summary">
       <svg class="icon" aria-hidden="true"><use href="#icon-chart"/></svg>
-      <span>Сводка</span>
+      <span>История</span>
     </button>
     <button type="button" data-page="knowledge">
       <svg class="icon" aria-hidden="true"><use href="#icon-book"/></svg>

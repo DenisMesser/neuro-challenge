@@ -64,7 +64,7 @@ main {
 
 h1 { margin: 0; font-size: clamp(24px, 6vw, 30px); line-height: 1.16; }
 h2 { margin: var(--space-4) 0 var(--space-3); font-size: 21px; }
-h1, h2, h3 { font-weight: 500; }
+h1, h2, h3 { font-weight: 500; letter-spacing: -0.02em; }
 .actions, .periods, .totals { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .actions > button, .totals > span { flex: 1; }
 
@@ -73,7 +73,7 @@ h1, h2, h3 { font-weight: 500; }
   height: 20px;
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.35;
+  stroke-width: 1.6;
   stroke-linecap: round;
   stroke-linejoin: round;
   flex: none;
@@ -488,6 +488,110 @@ dialog::backdrop { background: #18263d80; }
 .feed-sheet form { padding: 0; margin: 0; border: 0; background: transparent; }
 .feed-sheet input { font-size: 1rem; }
 
+/* КорБеби: цветовые акценты и дневной журнал */
+.top-bar h1 { font-size: clamp(2rem, 8vw, 2.65rem); line-height: 1.08; }
+.quick-actions button {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  align-content: end;
+  grid-template-rows: 105px auto;
+  justify-items: start;
+  gap: 0;
+  min-height: 183px;
+  padding: 12px 16px 18px;
+  border: 1px solid #ffffff9c;
+  background: linear-gradient(150deg, #8b65e7, #6844d0);
+  box-shadow: inset 0 1px #ffffff6b, 0 9px 20px #4b308027;
+  color: #fff;
+  text-align: left;
+  font-size: 0.94rem;
+  font-weight: 600;
+}
+.quick-actions button + button {
+  background: linear-gradient(150deg, #ffad55, #f27b40);
+  box-shadow: inset 0 1px #ffffff8a, 0 9px 20px #9b542727;
+}
+.quick-actions button > span:last-child { position: relative; z-index: 1; grid-row: 2; max-width: 11ch; }
+.quick-actions button + button { color: #4b2b20; }
+.quick-art {
+  position: absolute;
+  top: 3px;
+  right: 2px;
+  width: min(104px, 68%);
+  height: 120px;
+  object-fit: contain;
+  pointer-events: none;
+  filter: drop-shadow(0 9px 9px #27194a35);
+}
+.quick-actions button + button .quick-art { right: 0; }
+.journal-title { margin-bottom: 14px; font-size: clamp(1.35rem, 5.6vw, 1.65rem); }
+.journal-tabs button[aria-pressed="true"] { background: #e9e1fb; color: #4d3299; }
+.journal-tabs button[aria-pressed="true"] .journal-icon { border-color: #d9c8f5; background: #f7f3ff; }
+.week-days { gap: 4px; align-items: end; margin-top: 18px; }
+.week-days button {
+  min-width: 0;
+  min-height: 61px;
+  padding: 8px 0 7px;
+  border: 1px solid #ffffffc9;
+  border-radius: 16px;
+  background: #ffffffab;
+  color: #44415c;
+  font-weight: 600;
+  line-height: 1.15;
+}
+.week-days button span:first-child { font-size: 1rem; }
+.week-days button span:last-child { font-size: 0.68rem; font-weight: 400; }
+.week-days button[aria-pressed="true"] {
+  min-height: 69px;
+  border-color: #8666dd;
+  border-radius: 18px;
+  background: #7654d8;
+  color: #fff;
+  box-shadow: 0 5px 12px #6f4fc744;
+}
+.week-days button:active { transform: none; }
+.day-picker button:disabled { opacity: 0.48; }
+.periods { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.periods button { border-color: #e8e2f4; background: #fffefa; }
+.periods button[aria-pressed="true"] { border-color: #7654d8; background: #7654d8; color: #fff; }
+#period-dates { color: #625d6c; font-size: 0.88rem; }
+.history-title { margin-top: 24px; }
+.history-row { background: #ffffffb8; }
+.history-type { font-size: 0.77rem; color: #645b78; }
+#daily li { background: #ffffff7d; font-size: 0.85rem; }
+#knowledge details {
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid #e9e2f1;
+  border-radius: 20px;
+  background: #fffefa;
+  box-shadow: 0 3px 12px #705d9410;
+}
+#knowledge summary {
+  position: relative;
+  display: block;
+  padding: 17px 47px 17px 17px;
+  color: #30283d;
+  list-style: none;
+  line-height: 1.35;
+}
+#knowledge summary::-webkit-details-marker { display: none; }
+#knowledge summary::after {
+  content: "+";
+  position: absolute;
+  top: 50%;
+  right: 16px;
+  transform: translateY(-50%);
+  color: #7654d8;
+  font-size: 1.45rem;
+  font-weight: 400;
+}
+#knowledge details[open] summary::after { content: "−"; }
+#knowledge details[open] summary { border-bottom: 1px solid #eee8f5; }
+#knowledge details p { padding: 0 17px 17px; margin: 14px 0 0; line-height: 1.55; }
+#knowledge a { color: #5d3eb7; }
+
 @media (min-width: 540px) {
   .feed-sheet {
     bottom: max(24px, calc((100dvh - 850px) / 2));
@@ -502,7 +606,7 @@ dialog::backdrop { background: #18263d80; }
 }
 
 @media (prefers-reduced-transparency: reduce) {
-  .home-today, .journal-row, .quick-actions button, .quick-actions button + button, .totals > span {
+  .home-today, .journal-row, .totals > span {
     background-color: #f5f7fa;
   }
 

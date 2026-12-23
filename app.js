@@ -138,6 +138,10 @@ function showJournal(type) {
     button.setAttribute("aria-pressed", String(active));
     el(button.getAttribute("aria-controls")).hidden = !active;
   }
+  const today = +selectedDay === +dayStart(new Date());
+  el("journal-title").textContent = type === "feed"
+    ? (today ? "Сегодняшнее кормление" : "Кормления за день")
+    : (today ? "Сегодняшние подгузники" : "Подгузники за день");
 }
 
 function journalAction(icon, label, onClick) {
@@ -157,7 +161,7 @@ function renderJournal() {
   const diaperList = el("diaper-list");
   feedList.replaceChildren();
   diaperList.replaceChildren();
-  for (const record of [...records].reverse()) {
+  for (const record of [...records].sort((a, b) => b.time - a.time || b.id - a.id)) {
     if (+dayStart(new Date(record.time)) !== +selectedDay) continue;
     const row = document.createElement("li");
     row.className = "journal-row";
@@ -231,6 +235,7 @@ function renderHomeDay() {
   const today = +selectedDay === +dayStart(new Date());
   el("feed-empty").textContent = today ? "Запишите первое кормление, чтобы увидеть расход смеси." : "За этот день кормлений нет.";
   el("diaper-empty").textContent = today ? "Нажмите «+1 подгузник», чтобы начать считать расход." : "За этот день отметок о подгузниках нет.";
+  showJournal(document.querySelector('[data-journal][aria-pressed="true"]').dataset.journal);
 }
 
 function mondayOf(date) {
@@ -263,7 +268,7 @@ function renderDayPicker(today) {
     weekday.textContent = weekdayLabel.format(date);
     const day = document.createElement("span");
     day.textContent = String(date.getDate());
-    button.append(weekday, day);
+    button.append(day, weekday);
     button.addEventListener("click", () => {
       selectedDay = date;
       renderHomeDay();
@@ -297,12 +302,35 @@ function renderSummary() {
   renderTotals(el("totals"), summary);
   const daily = el("daily");
   daily.replaceChildren();
-  if (period === "day") return;
-  for (const [day, total] of [...summary.days].sort(([a], [b]) => b - a)) {
-    const row = document.createElement("li");
-    row.textContent = `${dateLabel.format(day)} · ${total.milk} мл · ${total.diapers} шт.`;
-    daily.append(row);
+  if (period !== "day") {
+    for (const [day, total] of [...summary.days].sort(([a], [b]) => b - a)) {
+      const row = document.createElement("li");
+      row.textContent = `${dateLabel.format(day)} · ${total.milk} мл · ${total.diapers} шт.`;
+      daily.append(row);
+    }
   }
+  const history = el("history-records");
+  history.replaceChildren();
+  for (const record of records.filter(({ time }) => time >= +from && time < +until)
+    .sort((a, b) => b.time - a.time || b.id - a.id)) {
+    const row = document.createElement("li");
+    row.className = "journal-row history-row";
+    const title = document.createElement("strong");
+    title.textContent = record.type === "feed" ? `${record.amount} мл` : "1 подгузник";
+    const label = document.createElement("span");
+    label.className = "history-type";
+    label.textContent = record.type === "feed" ? "Кормление" : "Подгузник";
+    const date = new Date(record.time);
+    const timestamp = document.createElement("time");
+    timestamp.dateTime = date.toISOString();
+    timestamp.textContent = `${fullDateLabel.format(date)}, ${timeLabel.format(date)}`;
+    row.append(title, label, timestamp);
+    history.append(row);
+  }
+  el("summary-empty").hidden = history.childElementCount > 0;
+  el("daily").hidden = history.childElementCount === 0;
+  el("history-records").hidden = history.childElementCount === 0;
+  document.querySelector(".history-title").hidden = history.childElementCount === 0;
 }
 
 function saveReminders(next) {
