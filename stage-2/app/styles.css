@@ -41,18 +41,6 @@ body {
     #e9edf2;
 }
 
-.app-shell::before {
-  content: "";
-  position: absolute;
-  inset: 42px 0 auto;
-  aspect-ratio: 2 / 3;
-  background: url("feeding-background.png") center top / cover no-repeat;
-  -webkit-mask-image: linear-gradient(transparent, #000 13%, #000b 50%, transparent 94%);
-  mask-image: linear-gradient(transparent, #000 13%, #000b 50%, transparent 94%);
-  opacity: 0.19;
-  pointer-events: none;
-}
-
 main {
   position: relative;
   grid-area: 1 / 1;
